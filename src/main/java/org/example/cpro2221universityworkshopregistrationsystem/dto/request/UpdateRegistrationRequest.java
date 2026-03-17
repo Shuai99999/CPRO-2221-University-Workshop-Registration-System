@@ -1,0 +1,64 @@
+package org.example.cpro2221universityworkshopregistrationsystem.dto.request;
+
+import org.example.cpro2221universityworkshopregistrationsystem.model.Registration;
+
+import java.time.LocalDateTime;
+
+public class UpdateRegistrationRequest {
+    private Long user_id;
+    private Long workshop_id;
+    private Registration.RegistrationStatus status;
+    private LocalDateTime created_at;
+    private LocalDateTime cancelled_at;
+
+    public UpdateRegistrationRequest() {
+    }
+
+    public UpdateRegistrationRequest(Long user_id, Long workshop_id, Registration.RegistrationStatus status, LocalDateTime created_at, LocalDateTime cancelled_at) {
+        this.user_id = user_id;
+        this.workshop_id = workshop_id;
+        this.status = status;
+        this.created_at = created_at;
+        this.cancelled_at = cancelled_at;
+    }
+
+    public Long getUser_id() {
+        return user_id;
+    }
+
+    public void setUser_id(Long user_id) {
+        this.user_id = user_id;
+    }
+
+    public Long getWorkshop_id() {
+        return workshop_id;
+    }
+
+    public void setWorkshop_id(Long workshop_id) {
+        this.workshop_id = workshop_id;
+    }
+
+    public Registration.RegistrationStatus getStatus() {
+        return status;
+    }
+
+    public void setStatus(Registration.RegistrationStatus status) {
+        this.status = status;
+    }
+
+    public LocalDateTime getCreated_at() {
+        return created_at;
+    }
+
+    public void setCreated_at(LocalDateTime created_at) {
+        this.created_at = created_at;
+    }
+
+    public LocalDateTime getCancelled_at() {
+        return cancelled_at;
+    }
+
+    public void setCancelled_at(LocalDateTime cancelled_at) {
+        this.cancelled_at = cancelled_at;
+    }
+}
