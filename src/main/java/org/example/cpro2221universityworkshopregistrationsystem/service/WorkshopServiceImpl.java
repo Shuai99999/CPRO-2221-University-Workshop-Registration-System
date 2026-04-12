@@ -8,9 +8,13 @@ import org.example.cpro2221universityworkshopregistrationsystem.exception.Resour
 import org.example.cpro2221universityworkshopregistrationsystem.mapper.WorkshopMapper;
 import org.example.cpro2221universityworkshopregistrationsystem.model.Workshop;
 import org.example.cpro2221universityworkshopregistrationsystem.repository.WorkshopRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -27,6 +31,27 @@ public class WorkshopServiceImpl implements WorkshopService {
     @Override
     public List<WorkshopResponse> getAllWorkshops() {
         return workshopRepository.findAll().stream().map(workshopMapper::toResponse).collect(Collectors.toList());
+    }
+
+    @Override
+    public List<WorkshopResponse> getUpcomingWorkshops() {
+        LocalDateTime now = LocalDateTime.now();
+        return workshopRepository
+                .findActiveUpcoming(
+                        Workshop.WorkshopStatus.ACTIVE,
+                        now,
+                        Sort.by(Sort.Direction.ASC, "start_datetime"))
+                .stream()
+                .map(workshopMapper::toResponse)
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public Page<WorkshopResponse> getUpcomingWorkshops(Pageable pageable) {
+        LocalDateTime now = LocalDateTime.now();
+        return workshopRepository
+                .findActiveUpcomingPage(Workshop.WorkshopStatus.ACTIVE, now, pageable)
+                .map(workshopMapper::toResponse);
     }
 
     @Override

@@ -1,7 +1,6 @@
 package org.example.cpro2221universityworkshopregistrationsystem.service;
 
 import org.example.cpro2221universityworkshopregistrationsystem.dto.request.CreateRegistrationRequest;
-import org.example.cpro2221universityworkshopregistrationsystem.dto.request.UpdateRegistrationRequest;
 import org.example.cpro2221universityworkshopregistrationsystem.dto.response.RegistrationResponse;
 import org.example.cpro2221universityworkshopregistrationsystem.exception.ConflictException;
 import org.example.cpro2221universityworkshopregistrationsystem.exception.ResourceNotFoundException;
@@ -12,11 +11,13 @@ import org.example.cpro2221universityworkshopregistrationsystem.model.Workshop;
 import org.example.cpro2221universityworkshopregistrationsystem.repository.RegistrationRepository;
 import org.example.cpro2221universityworkshopregistrationsystem.repository.UserRepository;
 import org.example.cpro2221universityworkshopregistrationsystem.repository.WorkshopRepository;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Service
@@ -33,10 +34,10 @@ public class RegistrationServiceImpl implements RegistrationService {
         this.workshopRepository = workshopRepository;
     }
 
-    @Override
-    public List<RegistrationResponse> getAllRegistrations() {
-        return registrationRepository.findAll().stream().map(registrationMapper::toResponse).collect(Collectors.toList());
-    }
+//    @Override
+//    public List<RegistrationResponse> getAllRegistrations() {
+//        return registrationRepository.findAll().stream().map(registrationMapper::toResponse).collect(Collectors.toList());
+//    }
 
     @Override
     public List<RegistrationResponse> getRegistrationsByWorkshop(Long workshopId) {
@@ -46,20 +47,25 @@ public class RegistrationServiceImpl implements RegistrationService {
         return registrationRepository.findByWorkshop_Id(workshopId).stream().map(registrationMapper::toResponse).collect(Collectors.toList());
     }
 
+//    @Override
+//    public RegistrationResponse getRegistrationById(Long id) {
+//        return registrationRepository.findById(id)
+//                .map(registrationMapper::toResponse)
+//                .orElseThrow(() -> new ResourceNotFoundException("Registration not found with id " + id));
+//    }
+
     @Override
-    public RegistrationResponse getRegistrationById(Long id) {
-        return registrationRepository.findById(id).map(registrationMapper::toResponse).orElseThrow(() -> new ResourceNotFoundException("Registration not found with id " + id));
+    public Optional<Long> findActiveRegistrationId(Long userId, Long workshopId) {
+        return registrationRepository.findByUser_IdAndWorkshop_Id(userId, workshopId)
+                .filter(reg -> reg.getStatus() == Registration.RegistrationStatus.ACTIVE)
+                .map(Registration::getId);
     }
 
     @Override
     @Transactional
-    public RegistrationResponse registerUserToWorkshop(CreateRegistrationRequest request) {
-        if (registrationRepository.existsByUser_IdAndWorkshop_IdAndStatus(request.getUser_id(), request.getWorkshop_id(), Registration.RegistrationStatus.ACTIVE)) {
-            throw new ConflictException("User is already registered for this workshop.");
-        }
-
-        User user = userRepository.findById(request.getUser_id()).orElseThrow();
-        Workshop workshop = workshopRepository.findById(request.getWorkshop_id()).orElseThrow();
+    public RegistrationResponse registerUserToWorkshop(Long workshopId, Long userId) {
+        User user = userRepository.findById(userId).orElseThrow(() -> new ResourceNotFoundException("User not found with id " + userId));
+        Workshop workshop = workshopRepository.findById(workshopId).orElseThrow(() -> new ResourceNotFoundException("Workshop not found with id " + workshopId));
 
         if (workshop.getStatus() != Workshop.WorkshopStatus.ACTIVE) {
             throw new ConflictException("This workshop has been cancelled. Registration is not allowed.");
@@ -69,17 +75,30 @@ public class RegistrationServiceImpl implements RegistrationService {
             throw new ConflictException("No seats remaining for this workshop.");
         }
 
-        if(!workshop.getStart_datetime().isAfter(LocalDateTime.now())) {
+        if (!workshop.getStart_datetime().isAfter(LocalDateTime.now())) {
             throw new ConflictException("Workshop has already started.");
         }
 
-        Registration registration = registrationMapper.createEntity(request);
-        registration.setUser(user);
-        registration.setWorkshop(workshop);
-        // The default value is set in the entity class
-        // registration.setStatus(Registration.RegistrationStatus.ACTIVE);
-        registration.setCreated_at(LocalDateTime.now());
-        registration.setCancelled_at(null);
+        Optional<Registration> existing = registrationRepository.findByUser_IdAndWorkshop_Id(userId, workshopId);
+        if (existing.isPresent() && existing.get().getStatus() == Registration.RegistrationStatus.ACTIVE) {
+            throw new ConflictException("User is already registered for this workshop.");
+        }
+
+        Registration registration;
+        if (existing.isPresent() && existing.get().getStatus() == Registration.RegistrationStatus.CANCELLED) {
+            registration = existing.get();
+            registration.setStatus(Registration.RegistrationStatus.ACTIVE);
+            registration.setCancelled_at(null);
+            registration.setCreated_at(LocalDateTime.now());
+        } else {
+            CreateRegistrationRequest stub = new CreateRegistrationRequest();
+            registration = registrationMapper.createEntity(stub);
+            registration.setUser(user);
+            registration.setWorkshop(workshop);
+            registration.setCreated_at(LocalDateTime.now());
+            registration.setCancelled_at(null);
+        }
+
         workshop.setSeats_remaining(workshop.getSeats_remaining() - 1);
         Registration savedRegistration = registrationRepository.save(registration);
         workshopRepository.save(workshop);
@@ -87,10 +106,24 @@ public class RegistrationServiceImpl implements RegistrationService {
     }
 
     @Override
-    @Transactional
-    public RegistrationResponse cancelRegistration(Long id) {
+    public List<RegistrationResponse> getMyRegistrations(Long userId) {
+        if (!userRepository.existsById(userId)) {
+            throw new ResourceNotFoundException("User not found with id " + userId);
+        }
+        return registrationRepository.findByUser_Id(userId).stream()
+                .map(registrationMapper::toResponse)
+                .collect(Collectors.toList());
+    }
 
-        Registration registration = registrationRepository.findById(id).orElseThrow();
+    @Override
+    @Transactional
+    public RegistrationResponse cancelRegistration(Long registrationId, Long currentUserId, boolean isAdmin) {
+
+        Registration registration = registrationRepository.findById(registrationId).orElseThrow(() -> new ResourceNotFoundException("Registration not found with id " + registrationId));
+
+        if (!isAdmin && !registration.getUser().getId().equals(currentUserId)) {
+            throw new AccessDeniedException("You can only cancel your own registration.");
+        }
 
         if (registration.getStatus() != Registration.RegistrationStatus.ACTIVE) {
             throw new ConflictException("Registration is already cancelled or inactive.");

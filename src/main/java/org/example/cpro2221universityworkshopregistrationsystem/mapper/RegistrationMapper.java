@@ -4,7 +4,6 @@ import org.example.cpro2221universityworkshopregistrationsystem.dto.request.Crea
 import org.example.cpro2221universityworkshopregistrationsystem.dto.request.UpdateRegistrationRequest;
 import org.example.cpro2221universityworkshopregistrationsystem.dto.response.RegistrationResponse;
 import org.example.cpro2221universityworkshopregistrationsystem.model.Registration;
-import org.example.cpro2221universityworkshopregistrationsystem.model.User;
 import org.example.cpro2221universityworkshopregistrationsystem.model.Workshop;
 import org.springframework.stereotype.Component;
 
@@ -24,6 +23,19 @@ public class RegistrationMapper {
     }
 
     public RegistrationResponse toResponse(Registration registration) {
-        return new RegistrationResponse(registration.getId(), registration.getUser().getId(), registration.getWorkshop().getId(), registration.getStatus(), registration.getCreated_at(), registration.getCancelled_at());
+        RegistrationResponse r = new RegistrationResponse(
+                registration.getId(),
+                registration.getUser().getId(),
+                registration.getWorkshop().getId(),
+                registration.getUser().getEmail(),
+                registration.getStatus(),
+                registration.getCreated_at(),
+                registration.getCancelled_at());
+        Workshop w = registration.getWorkshop();
+        if (w != null) {
+            r.setWorkshop_title(w.getTitle());
+            r.setWorkshop_start_datetime(w.getStart_datetime());
+        }
+        return r;
     }
 }

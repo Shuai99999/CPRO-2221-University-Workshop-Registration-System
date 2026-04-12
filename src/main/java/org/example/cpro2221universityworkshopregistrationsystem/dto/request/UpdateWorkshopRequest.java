@@ -2,6 +2,7 @@ package org.example.cpro2221universityworkshopregistrationsystem.dto.request;
 
 import jakarta.validation.constraints.*;
 import org.example.cpro2221universityworkshopregistrationsystem.model.Workshop;
+import org.springframework.format.annotation.DateTimeFormat;
 
 import java.time.LocalDateTime;
 
@@ -14,6 +15,7 @@ public class UpdateWorkshopRequest {
     private String location;
     @NotNull(message = "Start datetime is required")
     @Future(message = "Start datetime must be in the future")
+    @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME)
     private LocalDateTime start_datetime;
     @NotNull(message = "Total seats is required")
     @Min(value = 1, message = "Total seats must be greater than 0")

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <th:block th:replace="~{fragments/layout :: head-links}"/>
+    <title th:text="${workshop.title} + ' — University Workshop Registration System'">Workshop</title>
+</head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container site-main pb-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-sm border-0">
+                <div class="card-body p-4">
+                    <h1 class="h2 mb-3" th:text="${workshop.title}">Title</h1>
+                    <dl class="row small mb-0">
+                        <dt class="col-sm-3 text-muted">Location</dt>
+                        <dd class="col-sm-9" th:text="${workshop.location}">-</dd>
+                        <dt class="col-sm-3 text-muted">Starts</dt>
+                        <dd class="col-sm-9" th:text="${workshop.start_datetime}">-</dd>
+                        <dt class="col-sm-3 text-muted">Seats remaining</dt>
+                        <dd class="col-sm-9" th:text="${workshop.seats_remaining}">-</dd>
+                        <dt class="col-sm-3 text-muted">Status</dt>
+                        <dd class="col-sm-9" th:text="${workshop.status}">-</dd>
+                    </dl>
+                    <div th:if="${workshop.status != null and workshop.status.name() == 'CANCELLED'}"
+                         class="alert alert-warning mt-3 mb-0">This workshop has been cancelled.</div>
+                </div>
+            </div>
+
+            <div th:if="${message}" class="alert alert-success mt-3" th:text="${message}"></div>
+            <div th:if="${error}" class="alert alert-danger mt-3" th:text="${error}"></div>
+
+            <div class="card shadow-sm border-0 mt-3" sec:authorize="isAuthenticated()">
+                <div class="card-body d-flex flex-wrap gap-2">
+                    <form th:if="${showRegisterButton}"
+                          th:action="@{/my/workshops/{id}/register(id=${workshop.id})}" method="post">
+                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                        <button type="submit" class="btn btn-success">Register</button>
+                    </form>
+                    <form th:if="${showCancelButton}"
+                          th:action="@{/my/registrations/{id}/cancel(id=${activeRegistrationId})}" method="post">
+                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                        <button type="submit" class="btn btn-outline-danger">Cancel registration</button>
+                    </form>
+                </div>
+            </div>
+
+            <div sec:authorize="!isAuthenticated()" th:if="${workshopBookable}" class="alert alert-info mt-3">
+                <a class="alert-link" th:href="@{/login}">Log in</a> to register for this workshop.
+            </div>
+            <div th:if="${workshop.seats_remaining != null and workshop.seats_remaining == 0 and workshop.status != null and workshop.status.name() == 'ACTIVE'}"
+                 class="alert alert-secondary mt-3">Sold out.</div>
+            <div th:if="${!workshopBookable and workshop.status != null and workshop.status.name() == 'ACTIVE' and (workshop.seats_remaining == null or workshop.seats_remaining > 0)}"
+                 class="alert alert-secondary mt-3">
+                Registration is closed (workshop has started or is no longer available).
+            </div>
+
+            <div class="card shadow-sm border-0 mt-3">
+                <div class="card-header bg-white fw-semibold">Description</div>
+                <div class="card-body">
+                    <p class="mb-0" th:text="${workshop.description}">-</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<th:block th:replace="~{fragments/layout :: bootstrap-js}"/>
+</body>
+</html>

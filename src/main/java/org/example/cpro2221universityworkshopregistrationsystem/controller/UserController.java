@@ -5,46 +5,52 @@ import org.example.cpro2221universityworkshopregistrationsystem.dto.request.Crea
 import org.example.cpro2221universityworkshopregistrationsystem.dto.request.UpdateUserRequest;
 import org.example.cpro2221universityworkshopregistrationsystem.dto.response.UserResponse;
 import org.example.cpro2221universityworkshopregistrationsystem.service.UserService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/v1/users")
+@RequestMapping("/api/v1")
 public class UserController {
-    @Autowired
-    private UserService userService;
+    private final UserService userService;
     public UserController(UserService userService) {
         this.userService = userService;
     }
 
-    @GetMapping
+    @GetMapping("/users")
     @ResponseStatus(HttpStatus.OK)
     public ApiResponse<List<UserResponse>> getAllUsers() {
         return new ApiResponse<>(true, "Success", userService.getAllUsers());
     }
 
-    @GetMapping("/{id}")
+    @GetMapping("/users/{id}")
     @ResponseStatus(HttpStatus.OK)
-    public ApiResponse<UserResponse> getUser(@PathVariable Long id) {
+    public ApiResponse<UserResponse> getUser(@PathVariable Long id, Authentication authentication) {
+        boolean isAdmin = authentication.getAuthorities().stream()
+                .anyMatch(a -> "ROLE_ADMIN".equals(a.getAuthority()));
+        Long currentId = userService.getUserIdByEmail(authentication.getName());
+        if (!isAdmin && !id.equals(currentId)) {
+            throw new AccessDeniedException("You can only view your own user profile.");
+        }
         return new ApiResponse<>(true, "Success", userService.getUserById(id));
     }
 
-    @PostMapping
+    @PostMapping("/users")
     @ResponseStatus(HttpStatus.CREATED)
     public ApiResponse<UserResponse> createUser(@RequestBody @Valid CreateUserRequest request) {
         return new ApiResponse<>(true, "Success", userService.createUser(request));
     }
 
-    @PatchMapping("/{id}")
+    @PatchMapping("/users/{id}")
     @ResponseStatus(HttpStatus.OK)
-    public ApiResponse<UserResponse> updateUser(@PathVariable Long id, @RequestBody UpdateUserRequest request) {
+    public ApiResponse<UserResponse> updateUser(@PathVariable Long id, @RequestBody @Valid UpdateUserRequest request) {
         return new ApiResponse<>(true, "Success", userService.updateUser(id, request));
     }
 
-    @DeleteMapping("/{id}")
+    @DeleteMapping("/users/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public ApiResponse<Void> deleteUser(@PathVariable Long id) {
         userService.deleteUser(id);

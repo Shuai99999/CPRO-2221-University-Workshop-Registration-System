@@ -12,7 +12,6 @@ public class UserMapper {
         User user = new User();
         user.setName(request.getName());
         user.setEmail(request.getEmail());
-        user.setPassword_hash(request.getPassword());
         user.setRole(request.getRole());
         return user;
     }
@@ -24,12 +23,10 @@ public class UserMapper {
         if (request.getEmail() != null) {
             user.setEmail(request.getEmail());
         }
-        if (request.getPassword() != null && !request.getPassword().isBlank()) {
-            user.setPassword_hash(request.getPassword());
-        }
+        // password_hash is set only in UserServiceImpl using PasswordEncoder
     }
 
     public UserResponse toResponse(User user) {
-        return new UserResponse(user.getId(), user.getName(), user.getEmail(), user.getPassword_hash(), user.getRole());
+        return new UserResponse(user.getId(), user.getName(), user.getEmail(), user.getRole());
     }
 }

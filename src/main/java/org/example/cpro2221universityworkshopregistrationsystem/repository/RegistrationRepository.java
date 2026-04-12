@@ -8,6 +8,9 @@ import java.util.Optional;
 
 public interface RegistrationRepository extends JpaRepository<Registration, Long> {
     boolean existsByUser_IdAndWorkshop_Id(Long userId, Long workshopId);
+
+    Optional<Registration> findByUser_IdAndWorkshop_Id(Long userId, Long workshopId);
+
     List<Registration> findByUser_Id(Long userId);
     List<Registration> findByWorkshop_Id(Long workshopId);
     Optional<Registration> findByIdAndUser_Id(Long registrationId, Long userId);

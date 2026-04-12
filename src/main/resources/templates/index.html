@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <th:block th:replace="~{fragments/layout :: head-links}"/>
+    <title>Workshops — University Workshop Registration System</title>
+</head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container site-main pb-5">
+    <div class="bg-primary text-white rounded-3 p-4 p-md-5 mb-4 shadow">
+        <h1 class="display-6 fw-semibold mb-2">Upcoming workshops</h1>
+        <p class="mb-0 opacity-75">Browse sessions, check dates and locations, then open a workshop to register.</p>
+    </div>
+
+    <div th:if="${message}" class="alert alert-success" th:text="${message}"></div>
+    <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+
+    <div class="row g-3" th:if="${!#lists.isEmpty(workshopsPage.content)}">
+        <div class="col-md-6 col-lg-4" th:each="w : ${workshopsPage.content}">
+            <div class="card h-100 shadow-sm border-0">
+                <div class="card-body d-flex flex-column">
+                    <h2 class="card-title h5 mb-3" th:text="${w.title}">title</h2>
+                    <p class="card-text small text-muted mb-2">
+                        <i class="bi bi-calendar-event me-1" aria-hidden="true"></i>
+                        <span th:text="${#temporals.format(w.start_datetime, 'MMMM d, yyyy · h:mm a')}">time</span>
+                    </p>
+                    <p class="card-text small mb-3" th:if="${w.location != null}">
+                        <i class="bi bi-geo-alt me-1 text-secondary" aria-hidden="true"></i>
+                        <span th:text="${w.location}">loc</span>
+                    </p>
+                    <div class="mt-auto pt-2">
+                        <a class="btn btn-primary btn-sm" th:href="@{/workshops/{id}(id=${w.id})}">
+                            <i class="bi bi-arrow-right-circle me-1" aria-hidden="true"></i>View details
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <p th:if="${#lists.isEmpty(workshopsPage.content)}" class="text-muted">No upcoming workshops.</p>
+
+    <nav th:if="${workshopsPage.totalPages > 1}" class="mt-4" aria-label="Workshop pagination">
+        <ul class="pagination mb-0">
+            <li class="page-item" th:classappend="${workshopsPage.hasPrevious()} ? '' : ' disabled'">
+                <a class="page-link"
+                   th:href="@{/(page=${workshopsPage.number - 1}, size=${workshopsPage.size})}"
+                   th:if="${workshopsPage.hasPrevious()}">Previous</a>
+                <span class="page-link" th:unless="${workshopsPage.hasPrevious()}">Previous</span>
+            </li>
+            <li class="page-item disabled">
+                <span class="page-link"
+                      th:text="'Page ' + ${workshopsPage.number + 1} + ' of ' + ${workshopsPage.totalPages}">Page</span>
+            </li>
+            <li class="page-item" th:classappend="${workshopsPage.hasNext()} ? '' : ' disabled'">
+                <a class="page-link"
+                   th:href="@{/(page=${workshopsPage.number + 1}, size=${workshopsPage.size})}"
+                   th:if="${workshopsPage.hasNext()}">Next</a>
+                <span class="page-link" th:unless="${workshopsPage.hasNext()}">Next</span>
+            </li>
+        </ul>
+    </nav>
+</main>
+
+<th:block th:replace="~{fragments/layout :: bootstrap-js}"/>
+</body>
+</html>

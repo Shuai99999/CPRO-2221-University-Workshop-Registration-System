@@ -1,5 +1,6 @@
 package org.example.cpro2221universityworkshopregistrationsystem.controller;
 
+import jakarta.validation.Valid;
 import org.example.cpro2221universityworkshopregistrationsystem.api.ApiResponse;
 import org.example.cpro2221universityworkshopregistrationsystem.dto.request.CreateWorkshopRequest;
 import org.example.cpro2221universityworkshopregistrationsystem.dto.request.UpdateWorkshopRequest;
@@ -13,7 +14,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/v1/admin/workshops")
+@RequestMapping("/api/v1")
 public class WorkshopController {
     private final WorkshopService workshopService;
     private final RegistrationService registrationService;
@@ -22,31 +23,31 @@ public class WorkshopController {
         this.registrationService = registrationService;
     }
 
-    @GetMapping("/{id}/registrations")
+    @GetMapping("/admin/workshops/{id}/registrations")
     @ResponseStatus(HttpStatus.OK)
     public ApiResponse<List<RegistrationResponse>> getRegistrationsForWorkshop(@PathVariable Long id) {
         return new ApiResponse<>(true, "Success", registrationService.getRegistrationsByWorkshop(id));
     }
 
-    @PostMapping
+    @PostMapping("/admin/workshops")
     @ResponseStatus(HttpStatus.CREATED)
-    public ApiResponse<WorkshopResponse> createWorkshop(@RequestBody CreateWorkshopRequest request) {
+    public ApiResponse<WorkshopResponse> createWorkshop(@RequestBody @Valid CreateWorkshopRequest request) {
         return new ApiResponse<>(true, "Success", workshopService.createWorkshop(request));
     }
 
-    @PutMapping("/{id}")
+    @PutMapping("/admin/workshops/{id}")
     @ResponseStatus(HttpStatus.OK)
-    public ApiResponse<WorkshopResponse> updateWorkshop(@PathVariable Long id, @RequestBody UpdateWorkshopRequest request) {
+    public ApiResponse<WorkshopResponse> updateWorkshop(@PathVariable Long id, @RequestBody @Valid UpdateWorkshopRequest request) {
         return new ApiResponse<>(true, "Success", workshopService.updateWorkshop(id, request));
     }
 
-    @PatchMapping("/{id}/cancel")
+    @PatchMapping("/admin/workshops/{id}/cancel")
     @ResponseStatus(HttpStatus.OK)
     public ApiResponse<WorkshopResponse> cancelWorkshop(@PathVariable Long id) {
         return new ApiResponse<>(true, "Success", workshopService.cancelWorkshop(id));
     }
 
-    @DeleteMapping("/{id}")
+    @DeleteMapping("/admin/workshops/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public ApiResponse<Void> deleteWorkshop(@PathVariable Long id) {
         workshopService.deleteWorkshop(id);

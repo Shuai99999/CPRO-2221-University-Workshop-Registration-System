@@ -9,6 +9,7 @@ import java.util.List;
 public interface UserService {
     List<UserResponse> getAllUsers();
     UserResponse getUserById(Long id);
+    Long getUserIdByEmail(String email);
     UserResponse createUser(CreateUserRequest request);
     UserResponse updateUser(Long id, UpdateUserRequest request);
     void deleteUser(Long id);

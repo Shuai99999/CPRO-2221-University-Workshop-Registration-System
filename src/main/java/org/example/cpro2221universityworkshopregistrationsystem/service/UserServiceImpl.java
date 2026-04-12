@@ -9,6 +9,7 @@ import org.example.cpro2221universityworkshopregistrationsystem.model.User;
 import org.example.cpro2221universityworkshopregistrationsystem.repository.UserRepository;
 import org.example.cpro2221universityworkshopregistrationsystem.mapper.UserMapper;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -19,10 +20,12 @@ import java.util.stream.Collectors;
 public class UserServiceImpl implements UserService {
     private final UserRepository userRepository;
     private final UserMapper userMapper;
+    private final PasswordEncoder passwordEncoder;
 
-    public UserServiceImpl(UserMapper userMapper, UserRepository userRepository) {
+    public UserServiceImpl(UserMapper userMapper, UserRepository userRepository, PasswordEncoder passwordEncoder) {
         this.userMapper = userMapper;
         this.userRepository = userRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
     @Override
@@ -36,15 +39,21 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    public Long getUserIdByEmail(String email) {
+        return userRepository.findByEmailIgnoreCase(email)
+                .map(User::getId)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found with email: " + email));
+    }
+
+    @Override
     @Transactional
     public UserResponse createUser(CreateUserRequest request) {
         if (userRepository.existsByEmailIgnoreCase(request.getEmail())) {
             throw new ConflictException("Email already exists");
         }
         User user = userMapper.createEntity(request);
-        if (user.getRole() == null) {
-            user.setRole("ATTENDEE");
-        }
+        user.setPassword_hash(passwordEncoder.encode(request.getPassword()));
+        user.setRole("ATTENDEE");
         User savedUser = userRepository.save(user);
         return userMapper.toResponse(savedUser);
     }
@@ -54,6 +63,9 @@ public class UserServiceImpl implements UserService {
     public UserResponse updateUser(Long id, UpdateUserRequest request) {
         return userRepository.findById(id).map(user -> {
             userMapper.updateEntity(user, request);
+            if(request.getPassword() != null && !request.getPassword().isBlank()) {
+                user.setPassword_hash(passwordEncoder.encode(request.getPassword()));
+            }
             User updatedUser = userRepository.save(user);
             return userMapper.toResponse(updatedUser);
         }).orElseThrow(() -> new ResourceNotFoundException("User not found with id " + id));
