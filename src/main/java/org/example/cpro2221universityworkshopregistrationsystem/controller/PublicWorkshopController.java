@@ -19,7 +19,6 @@ public class PublicWorkshopController {
     @GetMapping("/workshops")
     @ResponseStatus(HttpStatus.OK)
     public ApiResponse<List<WorkshopResponse>> getAllWorkshops() {
-//        return new ApiResponse<>(true, "Success", workshopService.getAllWorkshops());
         return new ApiResponse<>(true, "Success", workshopService.getUpcomingWorkshops());
     }
 

@@ -23,7 +23,6 @@ public class UserMapper {
         if (request.getEmail() != null) {
             user.setEmail(request.getEmail());
         }
-        // password_hash is set only in UserServiceImpl using PasswordEncoder
     }
 
     public UserResponse toResponse(User user) {

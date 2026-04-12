@@ -8,7 +8,6 @@ import org.example.cpro2221universityworkshopregistrationsystem.exception.Resour
 import org.example.cpro2221universityworkshopregistrationsystem.model.User;
 import org.example.cpro2221universityworkshopregistrationsystem.repository.UserRepository;
 import org.example.cpro2221universityworkshopregistrationsystem.mapper.UserMapper;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

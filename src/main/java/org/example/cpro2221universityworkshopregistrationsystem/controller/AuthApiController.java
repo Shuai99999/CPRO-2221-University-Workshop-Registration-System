@@ -32,10 +32,6 @@ public class AuthApiController {
         this.authenticationManager = authenticationManager;
     }
 
-    /**
-     * JSON login for tools like Postman. Establishes the same HTTP session as form login.
-     * Browser login should continue to use POST {@code /login} with form fields {@code username} + {@code password}.
-     */
     @PostMapping("/auth/login")
     public ResponseEntity<ApiResponse<Map<String, Object>>> loginJson(
             @RequestBody @Valid LoginRequest body,

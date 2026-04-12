@@ -34,25 +34,13 @@ public class RegistrationServiceImpl implements RegistrationService {
         this.workshopRepository = workshopRepository;
     }
 
-//    @Override
-//    public List<RegistrationResponse> getAllRegistrations() {
-//        return registrationRepository.findAll().stream().map(registrationMapper::toResponse).collect(Collectors.toList());
-//    }
-
     @Override
     public List<RegistrationResponse> getRegistrationsByWorkshop(Long workshopId) {
         if (!workshopRepository.existsById(workshopId)) {
             throw new ResourceNotFoundException("Workshop not found with id " + workshopId);
         }
-        return registrationRepository.findByWorkshop_Id(workshopId).stream().map(registrationMapper::toResponse).collect(Collectors.toList());
+        return registrationRepository.findByWorkshop_Id(workshopId).stream().map(registrationMapper::toResponse)                .collect(Collectors.toList());
     }
-
-//    @Override
-//    public RegistrationResponse getRegistrationById(Long id) {
-//        return registrationRepository.findById(id)
-//                .map(registrationMapper::toResponse)
-//                .orElseThrow(() -> new ResourceNotFoundException("Registration not found with id " + id));
-//    }
 
     @Override
     public Optional<Long> findActiveRegistrationId(Long userId, Long workshopId) {
@@ -145,16 +133,6 @@ public class RegistrationServiceImpl implements RegistrationService {
 
         return registrationMapper.toResponse(updatedRegistration);
     }
-
-//    @Override
-//    @Transactional
-//    public void deleteRegistration(Long id) {
-//        if (registrationRepository.existsById(id)) {
-//            registrationRepository.deleteById(id);
-//        } else {
-//            throw new ConflictException("Registration not found.");
-//        }
-//    }
 }
 
 

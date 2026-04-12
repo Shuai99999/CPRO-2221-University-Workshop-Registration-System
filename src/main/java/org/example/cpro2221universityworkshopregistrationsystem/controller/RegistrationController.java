@@ -29,17 +29,6 @@ public class RegistrationController {
         return new ApiResponse<>(true, "Success", registrationService.getMyRegistrations(userId));
     }
 
-//    @GetMapping("/registrations")
-//    @ResponseStatus(HttpStatus.OK)
-//    public ApiResponse<List<RegistrationResponse>> getAllRegistrations() {
-//        return new ApiResponse<>(true, "Success", registrationService.getAllRegistrations());
-//    }
-
-//    @GetMapping("/registration/me/registrations")
-//    public ApiResponse<List<RegistrationResponse>> getMyRegistrations() {
-//        return new ApiResponse<>(true, "Success", registrationService.getMyRegistrations());
-//    }
-
     @PostMapping("/workshops/{workshop_id}/registrations")
     @ResponseStatus(HttpStatus.CREATED)
     public ApiResponse<RegistrationResponse> registerUserToWorkshop(@PathVariable Long workshop_id, Authentication authentication) {

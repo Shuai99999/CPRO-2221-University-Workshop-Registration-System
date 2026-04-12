@@ -67,19 +67,14 @@ public class SecurityConfig {
                 .exceptionHandling(ex -> ex
                         .authenticationEntryPoint((request, response, authException) -> {
                             if (request.getRequestURI() != null && request.getRequestURI().startsWith("/api/")) {
-                                writeApiJson(response, HttpServletResponse.SC_UNAUTHORIZED,
-                                        "Unauthenticated. Use POST /api/v1/auth/login (enable cookies in Postman) "
-                                                + "or Authorization: Basic with email and password.");
+                                writeApiJson(response, HttpServletResponse.SC_UNAUTHORIZED, "Authentication required.");
                             } else {
                                 browserLoginEntryPoint.commence(request, response, authException);
                             }
                         })
                         .accessDeniedHandler((request, response, accessDeniedException) -> {
                             if (request.getRequestURI() != null && request.getRequestURI().startsWith("/api/")) {
-                                writeApiJson(response, HttpServletResponse.SC_FORBIDDEN,
-                                        "Forbidden. Admin APIs require ROLE_ADMIN. "
-                                                + "Web /register creates ATTENDEE only — set role to ADMIN in the database for your test user, "
-                                                + "or use HTTP Basic with an admin account.");
+                                writeApiJson(response, HttpServletResponse.SC_FORBIDDEN, "Forbidden.");
                             } else {
                                 response.sendError(HttpServletResponse.SC_FORBIDDEN);
                             }

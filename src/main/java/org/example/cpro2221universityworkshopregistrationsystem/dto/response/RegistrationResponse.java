@@ -12,7 +12,6 @@ public class RegistrationResponse {
     private Registration.RegistrationStatus status;
     private LocalDateTime created_at;
     private LocalDateTime cancelled_at;
-    /** Denormalized for lists / API consumers */
     private String workshop_title;
     private LocalDateTime workshop_start_datetime;
 

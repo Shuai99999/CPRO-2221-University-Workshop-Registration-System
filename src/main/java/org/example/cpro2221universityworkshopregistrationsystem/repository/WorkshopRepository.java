@@ -12,8 +12,6 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 public interface WorkshopRepository extends JpaRepository<Workshop, Long> {
-    //    List<Workshop> findByStatusAndStartDatetimeAfter(Workshop.WorkshopStatus status, LocalDateTime now, Sort sort);
-    // JPA does not work well with LocalDateTime, so we create a custom query
     @Query("SELECT w FROM Workshop w WHERE w.status = :status AND w.start_datetime > :now")
     List<Workshop> findActiveUpcoming(
             @Param("status") Workshop.WorkshopStatus status,

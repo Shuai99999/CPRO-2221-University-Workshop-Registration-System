@@ -16,7 +16,6 @@ public class WorkshopMapper {
         workshop.setStart_datetime(request.getStart_datetime());
         workshop.setTotal_seats(request.getTotal_seats());
         workshop.setSeats_remaining(request.getTotal_seats());
-//        workshop.setStatus(request.getStatus());
         return workshop;
     }
 
