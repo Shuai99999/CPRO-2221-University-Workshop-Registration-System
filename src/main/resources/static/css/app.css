@@ -1,0 +1,12 @@
+/* Small tweaks on top of Bootstrap (WebJar) */
+body {
+    background-color: #f1f5f9;
+}
+
+.site-main {
+    min-height: calc(100vh - 8rem);
+}
+
+.table-actions form {
+    display: inline-block;
+}

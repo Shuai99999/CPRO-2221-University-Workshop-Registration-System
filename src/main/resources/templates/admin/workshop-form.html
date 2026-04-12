@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <th:block th:replace="~{fragments/layout :: head-links}"/>
+    <title>New workshop — University Workshop Registration System</title>
+</head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container site-main pb-5">
+    <a class="btn btn-outline-secondary btn-sm mb-3" th:href="@{/admin/workshops}">← Back to list</a>
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-sm border-0">
+                <div class="card-body p-4">
+                    <h1 class="h3 mb-3">Create workshop</h1>
+                    <p class="text-muted small">Use ISO-8601 for start time, e.g. <code>2026-06-15T14:00:00</code></p>
+
+                    <form th:action="@{/admin/workshops}" th:object="${workshop}" method="post">
+                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                        <div class="mb-3">
+                            <label class="form-label" for="title">Title</label>
+                            <input class="form-control" id="title" type="text" th:field="*{title}"
+                                   th:classappend="${#fields.hasErrors('title')} ? ' is-invalid'"/>
+                            <div class="invalid-feedback" th:errors="*{title}" th:if="${#fields.hasErrors('title')}"></div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label" for="description">Description</label>
+                            <textarea class="form-control" id="description" th:field="*{description}" rows="4"></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label" for="location">Location</label>
+                            <input class="form-control" id="location" type="text" th:field="*{location}"
+                                   th:classappend="${#fields.hasErrors('location')} ? ' is-invalid'"/>
+                            <div class="invalid-feedback" th:errors="*{location}"
+                                 th:if="${#fields.hasErrors('location')}"></div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label" for="start_datetime">Start (local date-time)</label>
+                            <input class="form-control" id="start_datetime" type="text" th:field="*{start_datetime}"
+                                   th:classappend="${#fields.hasErrors('start_datetime')} ? ' is-invalid'"/>
+                            <div class="invalid-feedback" th:errors="*{start_datetime}"
+                                 th:if="${#fields.hasErrors('start_datetime')}"></div>
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label" for="total_seats">Total seats</label>
+                            <input class="form-control" id="total_seats" type="number" th:field="*{total_seats}"
+                                   th:classappend="${#fields.hasErrors('total_seats')} ? ' is-invalid'"/>
+                            <div class="invalid-feedback" th:errors="*{total_seats}"
+                                 th:if="${#fields.hasErrors('total_seats')}"></div>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Save</button>
+                        <a class="btn btn-outline-secondary" th:href="@{/admin/workshops}">Cancel</a>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<th:block th:replace="~{fragments/layout :: bootstrap-js}"/>
+</body>
+</html>
